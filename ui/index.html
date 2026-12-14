@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>پینگ‌آزما | تست پینگ دی‌ان‌اس</title>
+  <link rel="icon" href="/icon.svg">
+  <link rel="preload" href="/Vazir.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="container bar">
+      <div class="brand"><img src="/icon.svg" width="42" height="42" alt="">پینگ‌آزما</div>
+      <nav aria-label="صفحات">
+        <button id="home" aria-current="page"><i data-icon="gauge"></i>تست پینگ</button>
+        <button id="history"><i data-icon="history"></i>تاریخچه</button>
+      </nav>
+      <div class="tools">
+        <button id="help" aria-label="راهنما"><i data-icon="help"></i><span>راهنما</span></button>
+        <button id="theme" class="square" title="حالت تیره" aria-label="حالت تیره"><i data-icon="moon"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" aria-labelledby="title">
+      <img class="illustration" src="/illustration.svg" alt="">
+      <div class="intro">
+        <h1 id="title">تست پینگ ⁦DNS⁩</h1>
+        <p id="subtitle">سریع‌ترین و پایدارترین دی‌ان‌اس را برای اینترنت خود پیدا کنید.</p>
+        <div id="progressBox" hidden>
+          <div class="progress-label"><span id="phase" role="status"></span><b id="percent"></b></div>
+          <progress id="progress" max="100" value="0" aria-label="پیشرفت تست"></progress>
+        </div>
+        <div class="actions">
+          <button class="btn start" id="start" disabled><i data-icon="play"></i>شروع تست</button>
+          <button class="btn settings" id="settings"><i data-icon="sliders"></i>تنظیمات تست</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="summary" aria-label="نتیجهٔ تست" hidden></section>
+    <div id="error" class="notice" role="alert" hidden></div>
+
+    <section class="panel" aria-labelledby="listTitle">
+      <div class="toolbar">
+        <div class="heading"><h2 id="listTitle">سرورهای ⁦DNS⁩</h2><span id="count" class="tag"></span></div>
+        <label class="search"><i data-icon="search"></i><input id="search" type="search" aria-label="جست‌وجوی سرور" placeholder="جست‌وجوی سرور یا ⁦IP⁩"></label>
+        <label class="filter"><i data-icon="filter"></i>
+          <select id="filter" aria-label="فیلتر سرورها"></select><i data-icon="down"></i>
+        </label>
+        <button id="add" class="btn soft"><i data-icon="plus"></i>افزودن سرور</button>
+        <a id="download" class="btn soft" download hidden><i data-icon="download"></i>دانلود گزارش</a>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th class="select"><input type="checkbox" id="all" aria-label="انتخاب تمام سرورهای فیلترشده"><span id="rank" hidden>رتبه</span></th>
+              <th class="provider">نام سرور</th>
+              <th class="ip">آدرس ⁦IP⁩</th>
+              <th class="scope" id="scope">محدوده</th>
+              <th class="time"><button data-sort="ping">پینگ<i data-icon="sort"></i></button></th>
+              <th class="time"><button data-sort="median">زمان پاسخ ⁦DNS⁩<i data-icon="sort"></i></button></th>
+              <th class="status">وضعیت</th>
+            </tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="empty" id="empty" role="status">در حال شناسایی سرورها…</div>
+      <div class="panel-foot">
+        <span id="selection"></span>
+        <div class="pages">
+          <button class="square" id="prev" aria-label="صفحهٔ قبل"><i data-icon="right"></i></button>
+          <span id="page"></span>
+          <button class="square" id="next" aria-label="صفحهٔ بعد"><i data-icon="left"></i></button>
+        </div>
+      </div>
+    </section>
+    <footer><i data-icon="shield"></i>این تست تنظیمات شبکهٔ شما را تغییر نمی‌دهد.</footer>
+  </main>
+
+  <dialog id="config" aria-labelledby="configTitle">
+    <div class="dialog-title"><h2 id="configTitle">تنظیمات تست</h2><button class="close" aria-label="بستن"><i data-icon="x"></i></button></div>
+    <form id="configForm">
+      <label class="field">تعداد دورهای تست
+        <input type="number" id="rounds" min="1" max="50" value="2" required>
+      </label>
+      <p class="hint">در هر دور، زمان پاسخ هر سرور برای ۶ دامنه سنجیده می‌شود.</p>
+      <label class="field">مهلت هر درخواست (ثانیه)
+        <input type="number" id="timeout" min="0.1" max="15" step="0.1" value="1.5" required>
+      </label>
+      <label class="choice"><input type="checkbox" id="icmp" checked>اندازه‌گیری پینگ ⁦ICMP⁩</label>
+      <label class="choice"><input type="checkbox" id="ipv4">فقط نشانی‌های ⁦IPv4⁩</label>
+      <p id="route" class="hint"></p>
+      <button class="btn primary">ذخیرهٔ تنظیمات</button>
+    </form>
+  </dialog>
+
+  <dialog id="custom" aria-labelledby="customTitle">
+    <div class="dialog-title"><h2 id="customTitle">افزودن سرور</h2><button class="close" aria-label="بستن"><i data-icon="x"></i></button></div>
+    <form id="customForm">
+      <label for="ips">آدرس ⁦IP⁩ سرورهای دلخواه</label>
+      <textarea id="ips" dir="ltr" rows="4" maxlength="4000" required></textarea>
+      <p class="hint">هر آدرس را در یک خط بنویسید. آدرس‌های تکراری فقط یک بار تست می‌شوند.</p>
+      <p class="form-error" id="invalid" role="alert"></p>
+      <button class="btn primary"><i data-icon="plus"></i>افزودن به فهرست</button>
+    </form>
+  </dialog>
+
+  <dialog id="guide" aria-labelledby="guideTitle">
+    <div class="dialog-title"><h2 id="guideTitle">راهنمای پینگ‌آزما</h2><button class="close" aria-label="بستن"><i data-icon="x"></i></button></div>
+    <article>
+      <h3>دربارهٔ پینگ‌آزما</h3>
+      <p>پینگ‌آزما سرعت و پایداری سرورهای دی‌ان‌اس را روی اینترنت شما مقایسه می‌کند. می‌توانید آدرس سرور دلخواهتان را کپی کنید. برنامه تنظیمات شبکه را تغییر نمی‌دهد.</p>
+      <h3>چطور تست بگیرم؟</h3>
+      <p>سرورها را با تیک کنار نامشان انتخاب کنید و «شروع تست» را بزنید. جست‌وجو و فیلتر فقط ردیف‌های قابل مشاهده را تغییر می‌دهند. با تیک بالای جدول می‌توانید همهٔ سرورهای فیلترشده را در تمام صفحه‌ها انتخاب کنید یا از انتخاب خارج کنید.</p>
+      <h3>کدام سرور را انتخاب کنم؟</h3>
+      <p>سرور پیشنهادی باید حداقل ۹۰٪ پاسخ معتبر بدهد و آزمون دامنهٔ ناموجود را بگذراند. اول تعداد پاسخ‌های معتبر، سپس میانهٔ زمان پاسخ و در صورت تساوی صدک ۹۵ ملاک است. برای دیدن جزئیات، نام سرور را بزنید.</p>
+      <h3>پینگ با زمان پاسخ چه فرقی دارد؟</h3>
+      <p>پینگ، زمان رفت‌وبرگشت بسته‌های ⁦ICMP⁩ است. زمان پاسخ ⁦DNS⁩ مدت پیدا کردن نشانی دامنه است. هر دو برحسب میلی‌ثانیه‌اند و عدد کمتر بهتر است. بعضی شبکه‌ها پینگ را می‌بندند. این موضوع روی رتبهٔ دی‌ان‌اس اثر ندارد. این تست پینگ بازی را اندازه نمی‌گیرد.</p>
+      <h3>بعد از تغییر شبکه</h3>
+      <p>صفحه را تازه کنید تا نشانی‌های فعلی دستگاه شناسایی شوند. می‌توانید نتایج هر شبکه را از تاریخچهٔ همین اجرا دانلود کنید.</p>
+      <details><summary>چه اطلاعاتی به سرورها می‌رسد؟</summary>
+        <p>درخواست‌ها از دستگاه شما به سرورهای انتخابی روی درگاه ۵۳ فرستاده می‌شوند. نام‌های زیر و یک نام تصادفی با پسوند ⁦.invalid⁩ آزمایش می‌شوند.</p>
+        <p id="domains" dir="ltr"></p>
+        <p>شبکه ممکن است درخواست‌ها را تغییر مسیر دهد. هویت و سیاست حریم خصوصی سرویس‌ها با این تست تأیید نمی‌شود.</p>
+      </details>
+      <a href="/OFL.txt" target="_blank" rel="noopener">مجوز فونت وزیر</a>
+    </article>
+  </dialog>
+
+  <dialog id="past" aria-labelledby="pastTitle">
+    <div class="dialog-title"><h2 id="pastTitle">تاریخچهٔ تست‌ها</h2><button class="close" aria-label="بستن"><i data-icon="x"></i></button></div>
+    <p class="hint">تا ۱۰ تست آخر این اجرا در حافظه می‌ماند. برای نگهداری نتیجه، گزارش را دانلود کنید.</p>
+    <div id="runs"></div>
+  </dialog>
+  <dialog id="details" aria-labelledby="detailTitle">
+    <div class="dialog-title"><h2 id="detailTitle"></h2><button class="close" aria-label="بستن"><i data-icon="x"></i></button></div>
+    <div id="info"></div>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

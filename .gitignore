@@ -1,0 +1,19 @@
+# Reports may contain local network addresses.
+dns_report_*.html
+
+# Local Python and editor files
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.env
+.env.*
+
+# Portable packages are built from source for releases.
+*.pyz
+dist/

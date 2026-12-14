@@ -1,0 +1,38 @@
+name: Test and package PingAzma
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ['3.13']
+        include:
+          - os: ubuntu-22.04
+            python: '3.9'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Run offline tests
+        run: python -m unittest -v test_dashboard
+      - name: Build the portable app
+        run: python build.py
+      - name: Check that the archive runs in isolation
+        run: python -I PingAzma.pyz --help
+      - name: Save portable app
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/upload-artifact@v7
+        with:
+          name: PingAzma
+          path: PingAzma.pyz
+          if-no-files-found: error
